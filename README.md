@@ -16,41 +16,6 @@ Copy this directory to `var/plugins/McpBundle/` in your Kimai installation, then
 bin/console kimai:reload --env=prod
 ```
 
-### Running the tests
-
-Kimai's `src/Kernel.php` returns from `registerBundles()` before plugin auto-discovery
-whenever `APP_ENV=test`, so a plugin under `var/plugins/` is never loaded in the test
-environment by default. To run this plugin's functional tests (`Tests/Controller/` and
-`Tests/Tools/`), first register the bundle explicitly for `test` in `config/bundles.php`:
-
-```php
-KimaiPlugin\McpBundle\McpBundle::class => ['test' => true],
-```
-
-This must be `'test'` only. Using `'all'` would double-register the bundle — once through
-this explicit entry and once through auto-discovery in dev/prod — and break the application.
-
-The functional tests also need a MySQL/MariaDB test database, configured via the
-`DATABASE_URL` in this plugin's `phpunit.xml`.
-
-**Warning — this is destructive.** `phpunit.xml` sets `BOOTSTRAP_RESET_DATABASE` to `true`,
-which makes every test run **drop and recreate** the database at that `DATABASE_URL` and
-reload it with fixtures, before a single test executes. `DATABASE_URL` must point at a
-dedicated, disposable test database — **never** a real, staging or development database. If
-it points anywhere else, running this suite will destroy that database's contents.
-
-#### Unit tests only, no database
-
-The protocol-layer tests (`ServerTest`, `ToolInvokerTest`, `SchemaValidatorTest`,
-`ToolResultTest`) never boot the kernel and need no database or bundle registration. Because
-the bootstrap reinstalls the database whenever `BOOTSTRAP_RESET_DATABASE` is truthy, override
-it to run them on their own:
-
-```bash
-BOOTSTRAP_RESET_DATABASE=0 vendor/bin/phpunit -c var/plugins/McpBundle/phpunit.xml \
-  --filter 'ServerTest|ToolInvokerTest|SchemaValidatorTest|ToolResultTest' --colors=never
-```
-
 ## Connect
 
 Create an API token in Kimai (**User → API access**), then:
