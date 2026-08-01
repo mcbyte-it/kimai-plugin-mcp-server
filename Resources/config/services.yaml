@@ -1,0 +1,36 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # PHP attributes declared on an interface (e.g. ToolInterface's #[AutoconfigureTag])
+    # are never seen by Symfony's RegisterAutoconfigureAttributesPass: it reflects only the
+    # concrete service class, and PHP attribute reflection does not traverse "implements".
+    # Verified empirically against this project's vendor/symfony/dependency-injection 6.4.42:
+    # a ReflectionClass on a class implementing ToolInterface reports zero Autoconfigure
+    # attributes, even though ToolInterface itself carries one. Without this explicit
+    # _instanceof rule, every Tools/*.php class would be autowired but never tagged
+    # kimai.mcp_tool, so ToolRegistry's tagged_iterator would silently stay empty.
+    _instanceof:
+        KimaiPlugin\McpBundle\Mcp\ToolInterface:
+            tags: ['kimai.mcp_tool']
+
+    # the bundle itself must be a service, otherwise the PluginInterface tag is
+    # never applied and Kimai's PluginManager will not list the plugin
+    KimaiPlugin\McpBundle\McpBundle: ~
+
+    KimaiPlugin\McpBundle\:
+        resource: '../../{Controller,EventSubscriber,Mcp,Resolver,Security,Tools}'
+        exclude:
+            - '../../Mcp/JsonRpc/'
+            - '../../Mcp/ToolResult.php'
+            - '../../Mcp/ToolInterface.php'
+            - '../../Resolver/ResolutionException.php'
+
+    KimaiPlugin\McpBundle\Mcp\ToolRegistry:
+        arguments:
+            $tools: !tagged_iterator kimai.mcp_tool
+
+    KimaiPlugin\McpBundle\Mcp\Server:
+        arguments:
+            $serverVersion: '1.0.0'

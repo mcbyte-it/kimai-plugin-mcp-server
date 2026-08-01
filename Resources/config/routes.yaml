@@ -1,0 +1,5 @@
+mcp_endpoint:
+    path: /api/mcp
+    methods: [GET, POST, DELETE]
+    defaults:
+        _controller: KimaiPlugin\McpBundle\Controller\McpController::endpoint

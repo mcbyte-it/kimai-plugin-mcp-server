@@ -1,0 +1,18 @@
+{
+    "name": "kimai/mcp-bundle",
+    "description": "Model Context Protocol server plugin for Kimai",
+    "type": "kimai-plugin",
+    "license": "AGPL-3.0-or-later",
+    "version": "1.0.0",
+    "homepage": "https://github.com/mcbyte-it/kimai-plugin-mcp-server",
+    "require": {
+        "php": ">=8.2"
+    },
+    "extra": {
+        "kimai": {
+            "name": "MCP Server",
+            "require": 20000,
+            "version": "1.0.0"
+        }
+    }
+}
