@@ -33,4 +33,4 @@ services:
 
     KimaiPlugin\McpBundle\Mcp\Server:
         arguments:
-            $serverVersion: '1.0.0'
+            $serverVersion: '1.1.0'

@@ -27,20 +27,27 @@ Tracking loop:
 1. When you begin a task, call start_timer with the project and the activity matching what
    you are about to do (for example Planning, Spec Writing, Implementation, Bug Fixing,
    Code Review, Research).
-2. When the nature of the work changes, call start_timer again with the new activity. Kimai
-   stops the previous entry automatically and reports it back — there is no separate switch tool.
-3. When the work ends, call stop_timer.
+   Remember the entry ID it returns.
+2. When the nature of the work changes, stop your own entry by ID, then call start_timer with
+   the new activity.
+3. When the work ends, call stop_timer with your entry ID.
 
 Rules:
-- Call get_active_timer whenever you are unsure what is running. It reports elapsed_minutes;
-  if that looks implausibly large, the timer was left running and you should stop it.
+- Several sessions can track time for the same user at once. Never stop or change an entry you
+  did not start, unless the user asks you to.
+- If start_timer refuses because it would stop a timer on another project, do not pass force
+  unless the user agrees or that entry is your own.
+- Call get_active_timer whenever you are unsure what is running. If elapsed_minutes looks
+  implausibly large, the timer was probably left running: stop it if it is yours, otherwise
+  tell the user.
 - Never guess which project to bill. If a name is ambiguous the tool returns the candidates
   with their IDs — retry with an ID.
 - Use setup_workspace once when starting work on a codebase that has no Kimai project yet.
   It is idempotent and safe to repeat.
 - Put a short, factual note in the timer description saying what you are doing.
-- These tools cannot delete anything or alter finished entries. If something is wrong, say so
-  rather than trying to work around it.';
+- Use update_timesheet to correct the begin, end or description of a finished entry. These
+  tools cannot delete anything. If something else is wrong, say so rather than trying to work
+  around it.';
 
     public function __construct(
         private readonly ToolRegistry $registry,

@@ -29,9 +29,10 @@ final class StopTimer implements ToolInterface
 
     public function getDescription(): string
     {
-        return 'Stop the timer that is currently running. Call this when the work ends. To move to a '
-            . 'different kind of work you do not need this — call start_timer again, which stops the '
-            . 'current entry for you.';
+        return 'Stop one running timer by its entry ID, as returned by start_timer. Call this when the '
+            . 'work ends, and before switching activity if several timers may run at once. Only stop '
+            . 'an entry you started yourself: other running entries may belong to another session. If '
+            . 'you no longer know your ID, find it with get_active_timer by project and description.';
     }
 
     public function getInputSchema(): array
@@ -39,9 +40,9 @@ final class StopTimer implements ToolInterface
         return [
             'type' => 'object',
             'properties' => [
-                'id' => ['type' => 'integer', 'description' => 'Timesheet entry ID. Omit to stop whatever is currently running.'],
+                'id' => ['type' => 'integer', 'description' => 'ID of the entry to stop, as returned by start_timer.'],
             ],
-            'required' => [],
+            'required' => ['id'],
         ];
     }
 
@@ -49,20 +50,11 @@ final class StopTimer implements ToolInterface
     {
         $user = $this->currentUser->get();
 
-        if (isset($arguments['id'])) {
-            $timesheet = $this->repository->find((int) $arguments['id']);
+        $id = (int) $arguments['id'];
+        $timesheet = $this->repository->find($id);
 
-            if ($timesheet === null || $timesheet->getUser()?->getId() !== $user->getId()) {
-                return ToolResult::error(\sprintf('No timesheet entry of yours found with ID %d.', (int) $arguments['id']));
-            }
-        } else {
-            $running = $this->repository->getActiveEntries($user);
-
-            if ($running === []) {
-                return ToolResult::error('No timer is currently running, so there is nothing to stop.');
-            }
-
-            $timesheet = $running[0];
+        if ($timesheet === null || $timesheet->getUser()?->getId() !== $user->getId()) {
+            return ToolResult::error(\sprintf('No timesheet entry of yours found with ID %d.', $id));
         }
 
         // stopTimesheet() performs no authorization of its own. Kimai's own REST API checks

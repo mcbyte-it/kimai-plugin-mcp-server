@@ -24,10 +24,10 @@ final class GetActiveTimer implements ToolInterface
 
     public function getDescription(): string
     {
-        return 'Show your currently running timer, if any, including elapsed_minutes. Call this '
-            . 'whenever you are unsure what is being tracked, before starting a new timer, or to '
-            . 'check whether a timer was left running — an implausibly large elapsed_minutes means '
-            . 'it was, and you should stop it.';
+        return 'Show all your running timers, including elapsed_minutes. Call this whenever you are '
+            . 'unsure what is being tracked, or before starting a new timer. An entry you did not '
+            . 'start may belong to another session, so do not stop it. If one has an implausibly large '
+            . 'elapsed_minutes, it was probably left running: tell the user.';
     }
 
     public function getInputSchema(): array

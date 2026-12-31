@@ -42,13 +42,21 @@ sees only what that user is permitted to see.
 | `create_project` | Create a project under a customer |
 | `create_activities` | Create several activities at once, skipping existing ones |
 | `setup_workspace` | Idempotent find-or-create of customer + project + activities |
-| `start_timer` | Start tracking — also switches activity, stopping the previous entry when the concurrent-timer limit requires it |
-| `stop_timer` | Stop the running timer |
-| `update_active_timer` | Replace the running timer's description or tags |
+| `start_timer` | Start tracking. Refuses to stop a timer on another project when the concurrent-timer limit is reached, unless `force` is `true` |
+| `stop_timer` | Stop a running timer by its entry ID (required) |
+| `update_active_timer` | Replace a running timer's description or tags. Needs an `id` when several timers are running |
+| `update_timesheet` | Correct the begin, end or description of a finished entry |
 
-There is intentionally no delete tool, no way to edit a stopped entry, and no access to
-users, teams, rates, budgets, invoices or exports. The worst an agent can do is create a
-stray entry you remove in the UI.
+There is intentionally no delete tool, and no access to users, teams, rates, budgets, invoices
+or exports. An agent can only change its own user's entries, and Kimai's edit permissions,
+lockdown periods and export locks still apply.
+
+### Several sessions at once
+
+By default Kimai allows one running timer per user, so sessions working in parallel compete for
+it. To let each session keep its own timer, raise the number of simultaneously running entries
+in Kimai's timesheet settings (`timesheet.active_entries.hard_limit`). Switching activity then no
+longer stops the previous entry, so each session must stop its own by ID.
 
 ## Design notes
 
@@ -80,4 +88,6 @@ Add to the repo's `CLAUDE.md`:
 Track time in Kimai against customer "<customer>", project "<project>".
 Start a timer when you begin a task and switch activity when the work changes:
 Planning, Spec Writing, Implementation, Bug Fixing, Code Review, Research.
+Remember the entry ID returned by start_timer, and always pass it to stop_timer.
+Before switching activity, stop your own entry by ID. Never stop an entry you didn't start.
 ```

@@ -2,6 +2,7 @@
 
 namespace KimaiPlugin\McpBundle\Tools;
 
+use App\Entity\Timesheet;
 use App\Repository\TimesheetRepository;
 use App\Timesheet\TimesheetService;
 use App\Voter\TimesheetVoter;
@@ -30,8 +31,8 @@ final class UpdateActiveTimer implements ToolInterface
 
     public function getDescription(): string
     {
-        return 'Refine the description or tags of the timer that is currently running, without '
-            . 'stopping it. Both fields REPLACE what is there, they do not append. Use this when the '
+        return 'Refine the description or tags of a running timer, without stopping it. Pass the ID '
+            . 'returned by start_timer; it is required when several timers are running. Both fields REPLACE what is there, they do not append. Use this when the '
             . 'work turns out to be different from what you first noted. This cannot change the '
             . 'project or activity — start_timer again for that.';
     }
@@ -41,6 +42,7 @@ final class UpdateActiveTimer implements ToolInterface
         return [
             'type' => 'object',
             'properties' => [
+                'id' => ['type' => 'integer', 'description' => 'ID of the running entry. May be omitted only when a single timer is running.'],
                 'description' => ['type' => 'string', 'description' => 'Replaces the current note.'],
                 'tags' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Replaces the current tag set. Unknown tags are created.'],
             ],
@@ -54,6 +56,23 @@ final class UpdateActiveTimer implements ToolInterface
 
         if ($running === []) {
             return ToolResult::error('No timer is currently running, so there is nothing to update.');
+        }
+
+        if (isset($arguments['id'])) {
+            $id = (int) $arguments['id'];
+            $running = array_values(array_filter(
+                $running,
+                static fn (Timesheet $entry): bool => $entry->getId() === $id
+            ));
+
+            if ($running === []) {
+                return ToolResult::error(\sprintf('No running timer of yours found with ID %d.', $id));
+            }
+        } elseif (\count($running) > 1) {
+            return ToolResult::error(\sprintf(
+                'Several timers are running (IDs %s), and some may belong to another session. Pass the "id" of your own.',
+                implode(', ', array_map(static fn (Timesheet $entry): int => (int) $entry->getId(), $running))
+            ));
         }
 
         $timesheet = $running[0];

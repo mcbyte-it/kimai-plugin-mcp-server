@@ -89,7 +89,8 @@ final class EntityFormatter
             'duration_minutes' => $seconds === null ? null : (int) floor($seconds / 60),
             'elapsed_minutes' => $timesheet->isRunning() && $seconds !== null ? (int) floor($seconds / 60) : null,
             'description' => $timesheet->getDescription(),
-            'tags' => $timesheet->getTagsAsArray(),
+            // Re-indexed, because replacing tags leaves gaps that would encode as a JSON object.
+            'tags' => array_values($timesheet->getTagsAsArray()),
             'project_id' => $project?->getId(),
             'project_name' => $project?->getName(),
             'customer_name' => $project?->getCustomer()?->getName(),
